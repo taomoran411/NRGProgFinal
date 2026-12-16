@@ -18,22 +18,18 @@ public class IntakeArm extends SubsystemBase {
 
     public boolean atTarget(double targetAngle) {
         double currentAngle = getCurrentAngle();
-        if (Math.abs(targetAngle - currentAngle) <= ANGLE_TOLERANCE) {
-            return true;
-        }
-        return false;
+        return Math.abs(targetAngle - currentAngle) <= ANGLE_TOLERANCE;
     }
 
     public void setTarget(double targetAngle) {
-        while (! atTarget(targetAngle)) {
-            double currentAngle = getCurrentAngle();
-            if (currentAngle < targetAngle) {
-                armMotor.setPosition(currentAngle + ARMMOTOR_OUTPUT_MAGNITUDE);
-            } else if (currentAngle > targetAngle) {
-                armMotor.setPosition(currentAngle - ARMMOTOR_OUTPUT_MAGNITUDE);
-            }
-        }
+    if (atTarget(targetAngle)) {
+        armMotor.set(0);
+    } else if (getCurrentAngle() < targetAngle) {
+        armMotor.set(ARMMOTOR_OUTPUT_MAGNITUDE);
+    } else {
+        armMotor.set(-ARMMOTOR_OUTPUT_MAGNITUDE);
     }
+}
 
     public IntakeArm() {
         armMotor = new TalonFX(1);
