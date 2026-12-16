@@ -16,6 +16,14 @@ public class IntakeArm extends SubsystemBase {
         return armMotor.getPosition().getValueAsDouble() * 360;
     }
 
+    public boolean atTarget(double targetAngle) {
+        double currentAngle = getCurrentAngle();
+        if (Math.abs(targetAngle - currentAngle) <= ANGLE_TOLERANCE) {
+            return true;
+        }
+        return false;
+    }
+
     public void setTarget(double targetAngle) {
         while (! atTarget(targetAngle)) {
             double currentAngle = getCurrentAngle();
@@ -25,14 +33,6 @@ public class IntakeArm extends SubsystemBase {
                 armMotor.setPosition(currentAngle - ARMMOTOR_OUTPUT_MAGNITUDE);
             }
         }
-    }
-
-    public boolean atTarget(double targetAngle) {
-        double currentAngle = getCurrentAngle();
-        if (Math.abs(targetAngle - currentAngle) <= ANGLE_TOLERANCE) {
-            return true;
-        }
-        return false;
     }
 
     public IntakeArm() {
