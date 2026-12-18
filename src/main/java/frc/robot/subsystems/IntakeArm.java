@@ -8,7 +8,7 @@ public class IntakeArm extends SubsystemBase {
     private TalonFX armMotor;
     // private RelativeEncoder armMotorEncoder;
 
-    private final double STOWED_ANGLE = 0, EXTENDED_ANGLE = 90;
+    public final double STOWED_ANGLE = 0, EXTENDED_ANGLE = 90;
     private final double ARMMOTOR_OUTPUT_MAGNITUDE = 0.25;
     private final double ANGLE_TOLERANCE = 2;
 
@@ -22,14 +22,18 @@ public class IntakeArm extends SubsystemBase {
     }
 
     public void setTarget(double targetAngle) {
-    if (atTarget(targetAngle)) {
-        armMotor.set(0);
-    } else if (getCurrentAngle() < targetAngle) {
-        armMotor.set(ARMMOTOR_OUTPUT_MAGNITUDE);
-    } else {
-        armMotor.set(-ARMMOTOR_OUTPUT_MAGNITUDE);
+        if (atTarget(targetAngle)) {
+            armMotor.set(0);
+        } else if (getCurrentAngle() < targetAngle) {
+            armMotor.set(ARMMOTOR_OUTPUT_MAGNITUDE);
+        } else {
+            armMotor.set(-ARMMOTOR_OUTPUT_MAGNITUDE);
+        }
     }
-}
+
+    public void stop() {
+        armMotor.set(0);
+    }
 
     public IntakeArm() {
         armMotor = new TalonFX(1);
