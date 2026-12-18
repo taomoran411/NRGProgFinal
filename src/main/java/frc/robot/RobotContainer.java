@@ -7,6 +7,12 @@ package frc.robot;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import frc.robot.commands.IntakeCommands;
+import frc.robot.commands.ShooterCommands;
+import frc.robot.subsystems.DrumwheelShooter;
+import frc.robot.subsystems.IntakeArm;
+import frc.robot.subsystems.IntakeRollers;
+import frc.robot.subsystems.Vision;
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -15,8 +21,12 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
  * subsystems, commands, and trigger mappings) should be declared here.
  */
 public class RobotContainer {
-  // The robot's subsystems and commands are defined here...
+  private final IntakeArm intakeArm = new IntakeArm();
+  private final IntakeRollers intakeRollers = new IntakeRollers();
+  private final DrumwheelShooter drumwheelShooter = new DrumwheelShooter();
+  private final Vision vision = new Vision();
 
+  // The robot's subsystems and commands are defined here...
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
     // Configure the trigger bindings
@@ -33,7 +43,12 @@ public class RobotContainer {
    * joysticks}.
    */
   private void configureBindings() {
-    
+    CommandXboxController driverController = new CommandXboxController(0);
+    driverController.a().onTrue(IntakeCommands.extend(intakeArm));
+    driverController.b().onTrue(IntakeCommands.stow(intakeArm));
+    driverController.x().whileTrue(IntakeCommands.rollIn(intakeRollers));
+    driverController.y().whileTrue(IntakeCommands.outtake(intakeRollers));
+    driverController.rightBumper().whileTrue(ShooterCommands.shootForDistance(drumwheelShooter, vision));
   }
 
   /**
